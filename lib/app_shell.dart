@@ -17,6 +17,8 @@ import 'screens/profile_create_screen.dart';
 import 'screens/rest_break_screen.dart';
 import 'screens/results_screen.dart';
 import 'screens/welcome_screen.dart';
+import 'services/question_audio_service.dart';
+import 'dart:async';
 
 enum AppScreen {
   home,
@@ -44,6 +46,7 @@ class _AppShellState extends State<AppShell> {
   final FirestoreService _fs = FirestoreService();
   final TtsService _tts = TtsService();
   final SoundEffectService _sounds = SoundEffectService();
+  final QuestionAudioService _questionAudio = QuestionAudioService();
 
   bool _loading = true;
   AppScreen _screen = AppScreen.welcome;
@@ -59,10 +62,13 @@ class _AppShellState extends State<AppShell> {
     _init();
   }
 
+ 
   @override
   void dispose() {
     _tts.stop();
     _sounds.dispose();
+    _questionAudio.dispose();
+    unawaited(_questionAudio.dispose());
     super.dispose();
   }
 
@@ -254,7 +260,7 @@ void _startSession([ChildProfile? child]) {
           activityType: _activity,
           child: _child!,
           session: _session!,
-          tts: _tts,
+          questionAudio: _questionAudio,
           sounds: _sounds,
           onResponse: (r) {
             _responses.add(r);

@@ -7,7 +7,7 @@ import 'package:confetti/confetti.dart';
 
 import '../data/activity_data.dart';
 import '../models/models.dart';
-import '../services/tts_service.dart';
+import '../services/question_audio_service.dart';
 import '../services/sound_effect_service.dart';
 import '../theme.dart';
 import '../widgets/choice_tile.dart';
@@ -18,7 +18,7 @@ class ActivityPlayScreen extends StatefulWidget {
   final ActivityType activityType;
   final ChildProfile child;
   final AssessmentSession session;
-  final TtsService tts;
+  final QuestionAudioService questionAudio;
   final SoundEffectService sounds;
   final ValueChanged<AssessmentResponse> onResponse;
   final VoidCallback onComplete;
@@ -29,7 +29,7 @@ class ActivityPlayScreen extends StatefulWidget {
     required this.activityType,
     required this.child,
     required this.session,
-    required this.tts,
+    required this.questionAudio,
     required this.sounds,
     required this.onResponse,
     required this.onComplete,
@@ -69,6 +69,7 @@ class _ActivityPlayScreenState extends State<ActivityPlayScreen> {
     );
 
     _shownAt = DateTime.now();
+    widget.questionAudio.isPlaying.addListener(_onQuestionAudioChanged);
 
     if (_questions.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -76,11 +77,27 @@ class _ActivityPlayScreenState extends State<ActivityPlayScreen> {
       });
     }
   }
+  
+  void _onQuestionAudioChanged() {
+    if (!mounted) return;
+
+    if (!widget.questionAudio.isPlaying.value &&
+        _mascot == OwlEmotion.speaking) {
+      setState(() {
+        _mascot = OwlEmotion.cheerful;
+      });
+    }
+  }
 
   @override
   void dispose() {
+    widget.questionAudio.isPlaying.removeListener(
+      _onQuestionAudioChanged,
+    );
+
     _confettiController.dispose();
-    widget.tts.stop();
+    unawaited(widget.questionAudio.stop());
+
     super.dispose();
   }
 
@@ -123,29 +140,35 @@ class _ActivityPlayScreenState extends State<ActivityPlayScreen> {
     return path;
   }
 
-  void _speakPrompt() {
+  Future<void> _speakPrompt() async {
     if (!mounted || _questions.isEmpty) return;
 
     setState(() {
       _mascot = OwlEmotion.speaking;
     });
 
-    widget.tts.speak(_q.audioLabelSinhala);
-  }
+    final played = await widget.questionAudio.playQuestion(_q.id);
 
-  /// Number questions embed the answer in words.
-  /// Show only the objects to count so the prompt does not give the answer away.
-  String _promptDisplay(QuestionItem q) {
-    if (q.activityType == ActivityType.numberRec) {
-      final cut = q.promptSinhala.indexOf(' (');
+    if (!mounted) return;
 
-      if (cut > 0) {
-        return q.promptSinhala.substring(0, cut);
-      }
+    if (!played) {
+      setState(() {
+        _mascot = OwlEmotion.cheerful;
+      });
     }
-
-    return q.promptSinhala;
   }
+
+  String _promptDisplay(QuestionItem q) {
+  if (q.activityType == ActivityType.numberRec) {
+    final cut = q.promptSinhala.indexOf(' (');
+
+    if (cut > 0) {
+      return q.promptSinhala.substring(0, cut);
+    }
+  }
+
+  return q.promptSinhala;
+}
 
   void _tap(ChoiceOption choice) {
     if (_feedback != TileFeedback.none) return;
@@ -249,10 +272,11 @@ class _ActivityPlayScreenState extends State<ActivityPlayScreen> {
                         ),
                       ),
                       Text(
-                        'Question ${_index + 1} of ${_questions.length}',
+                        _promptDisplay(_q),
+                        textAlign: TextAlign.center,
                         style: sinhalaText(
-                          11.5,
-                          color: AppColors.inkSoft,
+                          30,
+                          weight: FontWeight.w900,
                         ),
                       ),
                     ],
@@ -260,7 +284,7 @@ class _ActivityPlayScreenState extends State<ActivityPlayScreen> {
 
                   final speakerButton =
                       ValueListenableBuilder<bool>(
-                    valueListenable: widget.tts.speaking,
+                    valueListenable: widget.questionAudio.isPlaying,
                     builder: (context, speaking, _) {
                       return IconButton.filled(
                         onPressed: _speakPrompt,
