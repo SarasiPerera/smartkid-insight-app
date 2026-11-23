@@ -98,8 +98,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
         final responses = _filter(data);
         final children = data.responses.map((r) => r.childId).toSet().toList()..sort();
         final scores = computeDomainScores(responses);
-        final correct = responses.where((r) => r.correct).length;
-        final accuracy = responses.isEmpty ? 0 : (correct * 100 / responses.length).round();
+        final firstTry = firstAttempts(responses);
+        final correct = firstTry.where((r) => r.correct).length;
+        final accuracy = firstTry.isEmpty ? 0 : (correct * 100 / firstTry.length).round();
         final filteredSessions = data.sessions.where((s) => _childFilter == 'all' || s['childId'] == _childFilter).toList();
         final childCount = data.sessions.map((s) => s['childId']).whereType<String>().toSet().length;
 

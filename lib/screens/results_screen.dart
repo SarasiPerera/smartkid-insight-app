@@ -23,11 +23,12 @@ class ResultsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scores = computeDomainScores(responses).where((s) => s.totalQuestions > 0).toList();
-    final correct = responses.where((r) => r.correct).length;
-    final accuracy = responses.isEmpty ? 0 : (correct * 100 / responses.length).round();
-    final avgMs = responses.isEmpty
+    final firstTry = firstAttempts(responses);
+    final correct = firstTry.where((r) => r.correct).length;
+    final accuracy = firstTry.isEmpty ? 0 : (correct * 100 / firstTry.length).round();
+    final avgMs = firstTry.isEmpty
         ? 0
-        : (responses.fold<int>(0, (sum, r) => sum + r.responseTimeMs) / responses.length).round();
+        : (firstTry.fold<int>(0, (sum, r) => sum + r.responseTimeMs) / firstTry.length).round();
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(18, 18, 18, 28),

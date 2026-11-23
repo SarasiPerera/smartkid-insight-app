@@ -193,6 +193,12 @@ class AssessmentResponse {
   final int attemptNumber;
   final DateTime timestamp;
 
+  /// How the spoken prompt reached the child for this item: mp3, tts or none.
+  final String audioMode;
+
+  /// Order in which the answer options were shown (ids, left to right).
+  final List<String> choiceOrder;
+
   const AssessmentResponse({
     required this.sessionId,
     required this.childId,
@@ -204,6 +210,8 @@ class AssessmentResponse {
     required this.responseTimeMs,
     required this.attemptNumber,
     required this.timestamp,
+    this.audioMode = 'unknown',
+    this.choiceOrder = const [],
   });
 
   /// FR1.3 fields, same camelCase schema the web prototype already writes.
@@ -218,6 +226,8 @@ class AssessmentResponse {
     'sessionId': sessionId,
     'timestamp': timestamp.toIso8601String(),
     'ownerId': ownerId,
+    'audioMode': audioMode,
+    'choiceOrder': choiceOrder,
   };
 
   factory AssessmentResponse.fromFirestore(Map<String, dynamic> d) =>
@@ -234,6 +244,10 @@ class AssessmentResponse {
         timestamp:
             DateTime.tryParse((d['timestamp'] ?? '') as String) ??
             DateTime.now(),
+        audioMode: (d['audioMode'] ?? 'unknown') as String,
+        choiceOrder: ((d['choiceOrder'] ?? const []) as List)
+            .map((e) => e.toString())
+            .toList(),
       );
 }
 

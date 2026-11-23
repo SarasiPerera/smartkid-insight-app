@@ -7,9 +7,15 @@ PerformanceLevel performanceLevel(int accuracyPercent) {
   return PerformanceLevel.weak;
 }
 
+/// Accuracy is based on the FIRST attempt at each item only, so a retry never
+/// inflates the score. Every attempt is still stored in Firestore.
+List<AssessmentResponse> firstAttempts(List<AssessmentResponse> responses) =>
+    responses.where((r) => r.attemptNumber == 1).toList();
+
 List<DomainScore> computeDomainScores(List<AssessmentResponse> responses) {
+  final first = firstAttempts(responses);
   return ActivityType.values.map((type) {
-    final rows = responses.where((r) => r.activityType == type).toList();
+    final rows = first.where((r) => r.activityType == type).toList();
     final total = rows.length;
     final correct = rows.where((r) => r.correct).length;
     final accuracy = total > 0 ? ((correct / total) * 100).round() : 0;

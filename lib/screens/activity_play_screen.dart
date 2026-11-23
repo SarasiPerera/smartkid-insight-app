@@ -51,7 +51,25 @@ class _ActivityPlayScreenState extends State<ActivityPlayScreen> {
   TileFeedback _feedback = TileFeedback.none;
   OwlEmotion _mascot = OwlEmotion.cheerful;
 
+  /// When the question appeared (used for the accidental-tap guard).
   late DateTime _shownAt;
+
+  /// When response timing starts: after the spoken prompt finishes (or when
+  /// the question appears if no audio played). Reset again before a retry.
+  late DateTime _timerStart;
+
+  bool _audioSeen = false;
+  bool _timerReset = false;
+
+  int _attempt = 1;
+  final Set<String> _triedWrong = {};
+  bool _inputLocked = false;
+
+  static const int _tapGuardMs = 400;
+
+  /// A retry is only meaningful with 3+ options; with 2 options the second
+  /// attempt would be forced.
+  int get _maxAttempts => _q.choices.length > 2 ? 2 : 1;
 
   QuestionItem get _q => _questions[_index];
 
@@ -69,6 +87,7 @@ class _ActivityPlayScreenState extends State<ActivityPlayScreen> {
     );
 
     _shownAt = DateTime.now();
+    _timerStart = _shownAt;
     widget.questionAudio.isPlaying.addListener(_onQuestionAudioChanged);
 
     if (_questions.isNotEmpty) {
@@ -81,8 +100,18 @@ class _ActivityPlayScreenState extends State<ActivityPlayScreen> {
   void _onQuestionAudioChanged() {
     if (!mounted) return;
 
-    if (!widget.questionAudio.isPlaying.value &&
-        _mascot == OwlEmotion.speaking) {
+    final playing = widget.questionAudio.isPlaying.value;
+    if (playing) {
+      _audioSeen = true;
+    } else if (_audioSeen &&
+        !_timerReset &&
+        _feedback == TileFeedback.none) {
+      // First time the prompt finished: start timing the child's response now.
+      _timerStart = DateTime.now();
+      _timerReset = true;
+    }
+
+    if (!playing && _mascot == OwlEmotion.speaking) {
       setState(() {
         _mascot = OwlEmotion.cheerful;
       });
@@ -147,7 +176,10 @@ class _ActivityPlayScreenState extends State<ActivityPlayScreen> {
       _mascot = OwlEmotion.speaking;
     });
 
-    final played = await widget.questionAudio.playQuestion(_q.id);
+    final played = await widget.questionAudio.playQuestion(
+      _q.id,
+      fallbackText: _q.audioLabelSinhala,
+    );
 
     if (!mounted) return;
 
@@ -171,10 +203,18 @@ class _ActivityPlayScreenState extends State<ActivityPlayScreen> {
 }
 
   void _tap(ChoiceOption choice) {
-    if (_feedback != TileFeedback.none) return;
+    if (_feedback != TileFeedback.none || _inputLocked) return;
+    if (_triedWrong.contains(choice.id)) return;
 
-    final rt =
-        DateTime.now().difference(_shownAt).inMilliseconds;
+    final now = DateTime.now();
+
+    // Ignore accidental taps right after a question appears.
+    if (_attempt == 1 &&
+        now.difference(_shownAt).inMilliseconds < _tapGuardMs) {
+      return;
+    }
+
+    final rt = now.difference(_timerStart).inMilliseconds;
 
     widget.onResponse(
       AssessmentResponse(
@@ -186,10 +226,33 @@ class _ActivityPlayScreenState extends State<ActivityPlayScreen> {
         selectedAnswer: choice.id,
         correct: choice.isCorrect,
         responseTimeMs: rt,
-        attemptNumber: 1,
-        timestamp: DateTime.now(),
+        attemptNumber: _attempt,
+        timestamp: now,
+        audioMode: widget.questionAudio.mode.name,
+        choiceOrder: _q.choices.map((c) => c.id).toList(),
       ),
     );
+
+    // Wrong answer with an attempt left: let the child try again.
+    if (!choice.isCorrect && _attempt < _maxAttempts) {
+      setState(() {
+        _triedWrong.add(choice.id);
+        _attempt += 1;
+        _inputLocked = true;
+        _mascot = OwlEmotion.encouraging;
+      });
+
+      unawaited(widget.sounds.playIncorrect());
+
+      Future.delayed(const Duration(milliseconds: 900), () {
+        if (!mounted) return;
+        setState(() {
+          _inputLocked = false;
+          _timerStart = DateTime.now();
+        });
+      });
+      return;
+    }
 
     setState(() {
       _selectedId = choice.id;
@@ -220,7 +283,13 @@ class _ActivityPlayScreenState extends State<ActivityPlayScreen> {
           _selectedId = null;
           _feedback = TileFeedback.none;
           _mascot = OwlEmotion.cheerful;
+          _attempt = 1;
+          _triedWrong.clear();
+          _inputLocked = false;
+          _audioSeen = false;
+          _timerReset = false;
           _shownAt = DateTime.now();
+          _timerStart = _shownAt;
         });
 
         _speakPrompt();
@@ -411,6 +480,10 @@ class _ActivityPlayScreenState extends State<ActivityPlayScreen> {
                     children: _q.choices.map((c) {
                       var f = TileFeedback.none;
 
+                      if (_triedWrong.contains(c.id)) {
+                        f = TileFeedback.incorrect;
+                      }
+
                       if (_feedback != TileFeedback.none) {
                         if (c.id == _selectedId) {
                           f = _feedback;
@@ -440,14 +513,17 @@ class _ActivityPlayScreenState extends State<ActivityPlayScreen> {
                   _feedback == TileFeedback.correct
                       ? 'නියමයි! හරි! 🎉'
                       : _feedback == TileFeedback.incorrect
-                          ? 'කමක් නෑ! නැවත උත්සාහ කරමු! 💛'
-                          : 'අහන්න, උත්තරය තෝරන්න 🦉',
+                          ? 'කමක් නෑ! ඊළඟ එක බලමු! 💛'
+                          : _triedWrong.isNotEmpty
+                              ? 'කමක් නෑ! නැවත උත්සාහ කරමු! 💛'
+                              : 'අහන්න, උත්තරය තෝරන්න 🦉',
                   style: sinhalaText(
                     17,
                     weight: FontWeight.w900,
                     color: _feedback == TileFeedback.correct
                         ? AppColors.strong
-                        : _feedback == TileFeedback.incorrect
+                        : (_feedback == TileFeedback.incorrect ||
+                                _triedWrong.isNotEmpty)
                             ? AppColors.developing
                             : AppColors.inkSoft,
                   ),
