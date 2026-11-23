@@ -46,7 +46,8 @@ class _AppShellState extends State<AppShell> {
   final FirestoreService _fs = FirestoreService();
   final TtsService _tts = TtsService();
   final SoundEffectService _sounds = SoundEffectService();
-  final QuestionAudioService _questionAudio = QuestionAudioService();
+  late final QuestionAudioService _questionAudio =
+      QuestionAudioService(tts: _tts);
 
   bool _loading = true;
   AppScreen _screen = AppScreen.welcome;
@@ -67,7 +68,6 @@ class _AppShellState extends State<AppShell> {
   void dispose() {
     _tts.stop();
     _sounds.dispose();
-    _questionAudio.dispose();
     unawaited(_questionAudio.dispose());
     super.dispose();
   }
@@ -203,7 +203,7 @@ void _startSession([ChildProfile? child]) {
     switch (_screen) {
       case AppScreen.welcome:
         return WelcomeScreen(
-          tts: _tts,
+          questionAudio: _questionAudio,
           onContinue: () => setState(
             () => _screen = _children.isEmpty
                 ? AppScreen.profileCreate

@@ -27,6 +27,7 @@ flutter:
 
   assets:
     - assets/sounds/
+    - assets/audio/questions/
 
   fonts:
     - family: NotoSansSinhala

@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import '../services/tts_service.dart';
+import '../services/question_audio_service.dart';
 import '../theme.dart';
 import '../widgets/mascot_owl.dart';
 
 class WelcomeScreen extends StatefulWidget {
-  final TtsService tts;
+  final QuestionAudioService questionAudio;
   final VoidCallback onContinue;
-  const WelcomeScreen({super.key, required this.tts, required this.onContinue});
+  const WelcomeScreen({super.key, required this.questionAudio, required this.onContinue});
   @override
   State<WelcomeScreen> createState() => _WelcomeScreenState();
 }
@@ -18,17 +18,19 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   Future<void> _soundCheck() async {
     setState(() {
       _testing = true;
-      _soundMessage = 'Testing your device Sinhala speech voice…';
+      _soundMessage = 'Playing the Sinhala greeting…';
     });
-    final played = await widget.tts.speak(
-      'ආයුබෝවන්! ස්මාර්ට්කිට් ඉන්සයිට් වෙත සාදරයෙන් පිළිගනිමු!',
+    // Plays assets/audio/questions/welcome.mp3 (device TTS only if that file is missing).
+    final played = await widget.questionAudio.playQuestion(
+      'welcome',
+      fallbackText: 'ආයුබෝවන්! ස්මාර්ට්කිට් ඉන්සයිට් වෙත සාදරයෙන් පිළිගනිමු!',
     );
     if (!mounted) return;
     setState(() {
       _testing = false;
       _soundMessage = played
-          ? 'Sinhala greeting sent to your device. If you cannot hear it, check media volume and the installed Sinhala voice.'
-          : 'A Sinhala voice is not available yet. Enable or install Sinhala in your device text-to-speech settings, then try again.';
+          ? 'Sinhala greeting is playing. If you cannot hear it, check the device volume and that the browser tab is not muted.'
+          : 'The greeting audio could not be played. Check the volume, then try again.';
     });
   }
 
