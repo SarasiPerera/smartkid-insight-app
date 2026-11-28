@@ -57,6 +57,31 @@ class FirestoreService {
     return snap.docs.map((d) => {'sessionId': d.id, ...d.data()}).toList();
   }
 
+  /// Rebuilds the signed-in account's child list from its own sessions, so
+  /// children appear again on a new browser/device. Nicknames are never
+  /// uploaded (approved proposal), so restored children get a default name.
+  Future<List<ChildProfile>> fetchOwnChildren(String ownerId) async {
+    final snap = await _db
+        .collection('sessions')
+        .where('ownerId', isEqualTo: ownerId)
+        .get();
+    final byId = <String, ChildProfile>{};
+    for (final d in snap.docs) {
+      final m = d.data();
+      final id = m['childId'];
+      if (id is! String || byId.containsKey(id)) continue;
+      byId[id] = ChildProfile(
+        childId: id,
+        nickname: 'Little learner',
+        ageBand: AgeBand.fromKey('${m['ageBand'] ?? ''}'),
+        avatarIndex: id.codeUnits.fold<int>(0, (a, b) => a + b) % 6,
+        ownerId: ownerId,
+        createdAt: '${m['startTime'] ?? ''}',
+      );
+    }
+    return byId.values.toList();
+  }
+
   Future<List<AssessmentResponse>> fetchResponses(String sessionId) async {
     final snap = await _db
         .collection('sessions')

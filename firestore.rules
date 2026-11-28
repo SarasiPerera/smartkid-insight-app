@@ -4,8 +4,9 @@ rules_version = '2';
 // FR4.2 / NFR4.3: parents and teachers see only the sessions they created;
 // only the researcher sees all sessions. Roles live in users/{uid}.role.
 //
-// Teacher and researcher roles are assigned by hand in the Firebase console;
-// self-service sign-up can only create a 'parent' account.
+// The researcher role is assigned by hand in the Firebase console only;
+// self-service sign-up can create a 'parent' or 'teacher' account, never
+// a 'researcher' account.
 //
 // Deploy with:  firebase deploy --only firestore:rules
 
@@ -32,7 +33,8 @@ service cloud.firestore {
 
     match /users/{uid} {
       allow read: if signedIn() && request.auth.uid == uid;
-      allow create: if signedIn() && request.auth.uid == uid && request.resource.data.role == 'parent';
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.role in ['parent', 'teacher'];
       allow update, delete: if false;
     }
 

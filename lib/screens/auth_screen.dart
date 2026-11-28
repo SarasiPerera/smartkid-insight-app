@@ -16,6 +16,7 @@ class _AuthScreenState extends State<AuthScreen> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   bool _signUp = false;
+  String _role = 'parent'; // 'parent' or 'teacher' (researcher is never selectable)
   bool _busy = false;
   bool _showPassword = false;
   String? _error;
@@ -46,7 +47,7 @@ class _AuthScreenState extends State<AuthScreen> {
     });
     try {
       if (_signUp) {
-        await widget.auth.signUp(_email.text, _password.text);
+        await widget.auth.signUp(_email.text, _password.text, role: _role);
       } else {
         await widget.auth.signIn(_email.text, _password.text);
       }
@@ -127,9 +128,18 @@ class _AuthScreenState extends State<AuthScreen> {
                               ),
                             ),
                             const SizedBox(height: 18),
-                            Text(_signUp ? 'Create a parent account' : 'Welcome back!', style: sinhalaText(18, weight: FontWeight.w900)),
+                            Text(_signUp ? 'Create your account' : 'Welcome back!', style: sinhalaText(18, weight: FontWeight.w900)),
                             Text(_signUp ? 'Register to create and manage child profiles.' : 'Sign in to continue to SmartKid Insight.', style: sinhalaText(11.5, color: AppColors.inkSoft)),
                             const SizedBox(height: 15),
+                            if (_signUp) ...[
+                              Text('I am a', style: sinhalaText(12, weight: FontWeight.w900)),
+                              const SizedBox(height: 6),
+                              Row(children: [
+                                _rolePick('Parent', 'parent'), const SizedBox(width: 8),
+                                _rolePick('Teacher', 'teacher'),
+                              ]),
+                              const SizedBox(height: 12),
+                            ],
                             TextField(
                               controller: _email,
                               keyboardType: TextInputType.emailAddress,
@@ -172,17 +182,8 @@ class _AuthScreenState extends State<AuthScreen> {
                               ),
                             ),
                             const SizedBox(height: 13),
-                            const Divider(height: 28, color: Color(0xFFEFF2F7)),
-                            Row(children: [const Icon(Icons.auto_awesome, color: Color(0xFFF59E0B), size: 17), const SizedBox(width: 6), Text('Quick Demo Quick Roles:', style: sinhalaText(11, color: AppColors.inkSoft, weight: FontWeight.w900))]),
-                            const SizedBox(height: 9),
-                            Row(children: [
-                              _roleChip('Parent'), const SizedBox(width: 6),
-                              _roleChip('Teacher'), const SizedBox(width: 6),
-                              _roleChip('Researcher'),
-                            ]),
-                            const SizedBox(height: 9),
                             Text(
-                              _signUp ? 'Self-registration is available for parent accounts only.' : 'Use your authorised Firebase account. Teacher and researcher access is provisioned by the research team.',
+                              _signUp ? 'Choose Parent or Teacher. Researcher access is not available for self-registration.' : 'Sign in with your registered account.',
                               textAlign: TextAlign.center,
                               style: sinhalaText(9.5, color: AppColors.inkSoft),
                             ),
@@ -201,15 +202,15 @@ class _AuthScreenState extends State<AuthScreen> {
   }
 
 
-  Widget _roleChip(String role) => Expanded(child: OutlinedButton(
-    onPressed: () => showDialog<void>(context: context, builder: (context) => AlertDialog(
-      title: Text('$role access', style: sinhalaText(17, weight: FontWeight.w900)),
-      content: Text(role == 'Parent' ? 'Parents can register using the Sign Up tab and manage their child profiles.' : '$role accounts must be created or authorised by the research team. Please sign in with your assigned Firebase account.', style: sinhalaText(12, color: AppColors.inkSoft)),
-      actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('OK'))],
-    )),
-    style: OutlinedButton.styleFrom(backgroundColor: const Color(0xFFF1F5F9), foregroundColor: AppColors.ink, side: BorderSide.none, padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 11), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11))),
-    child: Text(role, style: sinhalaText(10, weight: FontWeight.w600)),
-  ));
+  Widget _rolePick(String label, String value) => Expanded(
+    child: ChoiceChip(
+      label: SizedBox(width: double.infinity, child: Text(label, textAlign: TextAlign.center)),
+      selected: _role == value,
+      onSelected: (_) => setState(() => _role = value),
+      selectedColor: AppColors.primarySoft,
+      labelStyle: sinhalaText(12, weight: FontWeight.w800),
+    ),
+  );
 
   Widget _modeButton(String label, bool selected, VoidCallback onTap) {
     return Expanded(

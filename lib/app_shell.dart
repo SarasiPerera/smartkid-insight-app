@@ -74,6 +74,16 @@ class _AppShellState extends State<AppShell> {
 
   Future<void> _init() async {
     final kids = await LocalStore.children(widget.user.id);
+    // Restore children created on another browser/device from Firestore.
+    try {
+      final known = kids.map((c) => c.childId).toSet();
+      final remote = await _fs
+          .fetchOwnChildren(widget.user.id)
+          .timeout(const Duration(seconds: 5));
+      kids.addAll(remote.where((c) => !known.contains(c.childId)));
+    } catch (_) {
+      // Offline or slow: continue with the local children only.
+    }
     final currentId = await LocalStore.currentChildId();
     ChildProfile? current;
     for (final c in kids) {
@@ -87,6 +97,12 @@ class _AppShellState extends State<AppShell> {
       _screen = kids.isEmpty ? AppScreen.welcome : AppScreen.home;
       _loading = false;
     });
+  }
+
+  void _goHome() {
+    // Logo tap: back to Home, but never while a child is mid-activity.
+    if (_children.isEmpty || _screen == AppScreen.activityPlay) return;
+    setState(() => _screen = AppScreen.home);
   }
 
   String _sessionId() =>
@@ -160,14 +176,14 @@ void _startSession([ChildProfile? child]) {
       appBar: AppBar(
         toolbarHeight: 68,
         titleSpacing: 16,
-        title: Row(mainAxisSize: MainAxisSize.min, children: [
+        title: InkWell(borderRadius: BorderRadius.circular(12), onTap: _goHome, child: Row(mainAxisSize: MainAxisSize.min, children: [
           Container(width: 40, height: 40, decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(12)), child: const Center(child: Text('🦉', style: TextStyle(fontSize: 23)))),
           const SizedBox(width: 10),
           Flexible(child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
             RichText(text: TextSpan(style: sinhalaText(17, weight: FontWeight.w900), children: const [TextSpan(text: 'SmartKid '), TextSpan(text: 'Insight', style: TextStyle(color: Color(0xFFEA580C)))])),
             Text('Sinhala Early Childhood Screening', style: sinhalaText(9.5, color: AppColors.inkSoft)),
           ])),
-        ]),
+        ])),
         actions: [
           if (MediaQuery.sizeOf(context).width >= 620 && (_screen == AppScreen.home || _screen == AppScreen.dashboard)) Padding(padding: const EdgeInsets.symmetric(vertical: 14), child: Container(padding: const EdgeInsets.symmetric(horizontal: 10), decoration: BoxDecoration(color: const Color(0xFFECFDF5), border: Border.all(color: const Color(0xFFA7F3D0)), borderRadius: BorderRadius.circular(30)), child: Row(children: [const Icon(Icons.volume_up, size: 14, color: Color(0xFF059669)), const SizedBox(width: 4), Text('Audio Active', style: sinhalaText(9.5, color: const Color(0xFF047857), weight: FontWeight.w900))]))),
           if (MediaQuery.sizeOf(context).width >= 430 && (_screen == AppScreen.home || _screen == AppScreen.dashboard)) Padding(padding: const EdgeInsets.symmetric(horizontal: 6), child: Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7), decoration: BoxDecoration(color: const Color(0xFFEFF6FF), borderRadius: BorderRadius.circular(30)), child: Text('${widget.user.role.name.toUpperCase()} MODE', style: sinhalaText(9, color: const Color(0xFF1D4ED8), weight: FontWeight.w900)))),
@@ -286,4 +302,3 @@ void _startSession([ChildProfile? child]) {
     }
   }
 }
-

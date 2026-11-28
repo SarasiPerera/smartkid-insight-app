@@ -1,4 +1,3 @@
-
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -8,8 +7,8 @@ import '../models/models.dart';
 
 /// Firebase Authentication and Firestore user profiles.
 ///
-/// Self-service registration creates parent accounts only.
-/// Teacher and researcher roles are assigned by the research team.
+/// Self-service registration creates parent or teacher accounts only.
+/// The researcher role is assigned by hand in the Firebase console.
 class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _db = FirebaseFirestore.instance;
@@ -83,9 +82,12 @@ class AuthService {
     );
   }
 
-  /// Creates a Firebase Authentication account and a parent profile.
-  Future<void> signUp(String email, String password) async {
+  /// Creates a Firebase Authentication account and a parent or teacher
+  /// profile. Any other role value falls back to 'parent'.
+  Future<void> signUp(String email, String password,
+      {String role = 'parent'}) async {
     final cleanEmail = email.trim();
+    final safeRole = role == 'teacher' ? 'teacher' : 'parent';
 
     final cred = await _auth.createUserWithEmailAndPassword(
       email: cleanEmail,
@@ -95,7 +97,7 @@ class AuthService {
     try {
       await _db.collection('users').doc(cred.user!.uid).set({
         'email': cleanEmail,
-        'role': 'parent',
+        'role': safeRole,
         'created_at': FieldValue.serverTimestamp(),
       });
     } catch (_) {
