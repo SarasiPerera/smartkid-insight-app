@@ -339,10 +339,10 @@ const List<QuestionItem> rawQuestions = [
     audioLabelSinhala: 'ඇපල් කීයක් තිබේද? ගණන් කර තෝරන්න',
     ageBands: [AgeBand.a34, AgeBand.a45, AgeBand.a56],
     choices: [
-      ChoiceOption(id: 'c1', text: '2 (දෙක)', isCorrect: true),
-      ChoiceOption(id: 'c2', text: '1 (එක)', isCorrect: false),
-      ChoiceOption(id: 'c3', text: '3 (තුන)', isCorrect: false),
-      ChoiceOption(id: 'c4', text: '4 (හතර)', isCorrect: false),
+      ChoiceOption(id: 'c1', text: ' 2 ', isCorrect: true),
+      ChoiceOption(id: 'c2', text: ' 1 ', isCorrect: false),
+      ChoiceOption(id: 'c3', text: ' 3 ', isCorrect: false),
+      ChoiceOption(id: 'c4', text: ' 4 ', isCorrect: false),
     ],
   ),
   QuestionItem(
@@ -353,10 +353,10 @@ const List<QuestionItem> rawQuestions = [
     audioLabelSinhala: 'බැලූන් කීයක් තිබේද? ගණන් කර තෝරන්න',
     ageBands: [AgeBand.a34, AgeBand.a45, AgeBand.a56],
     choices: [
-      ChoiceOption(id: 'c1', text: '3 (තුන)', isCorrect: true),
-      ChoiceOption(id: 'c2', text: '2 (දෙක)', isCorrect: false),
-      ChoiceOption(id: 'c3', text: '4 (හතර)', isCorrect: false),
-      ChoiceOption(id: 'c4', text: '5 (පහ)', isCorrect: false),
+      ChoiceOption(id: 'c1', text: ' 3 ', isCorrect: true),
+      ChoiceOption(id: 'c2', text: ' 2 ', isCorrect: false),
+      ChoiceOption(id: 'c3', text: ' 4 ', isCorrect: false),
+      ChoiceOption(id: 'c4', text: ' 5 ', isCorrect: false),
     ],
   ),
   QuestionItem(
@@ -367,10 +367,10 @@ const List<QuestionItem> rawQuestions = [
     audioLabelSinhala: 'තරු කීයක් තිබේද? ගණන් කර තෝරන්න',
     ageBands: [AgeBand.a34, AgeBand.a45, AgeBand.a56],
     choices: [
-      ChoiceOption(id: 'c1', text: '1 (එක)', isCorrect: true),
-      ChoiceOption(id: 'c2', text: '3 (තුන)', isCorrect: false),
-      ChoiceOption(id: 'c3', text: '2 (දෙක)', isCorrect: false),
-      ChoiceOption(id: 'c4', text: '4 (හතර)', isCorrect: false),
+      ChoiceOption(id: 'c1', text: ' 1 ', isCorrect: true),
+      ChoiceOption(id: 'c2', text: ' 3 ', isCorrect: false),
+      ChoiceOption(id: 'c3', text: ' 2 ', isCorrect: false),
+      ChoiceOption(id: 'c4', text: ' 4 ', isCorrect: false),
     ],
   ),
   QuestionItem(
@@ -381,10 +381,10 @@ const List<QuestionItem> rawQuestions = [
     audioLabelSinhala: 'කාර් කීයක් තිබේද? ගණන් කර තෝරන්න',
     ageBands: [AgeBand.a45, AgeBand.a56],
     choices: [
-      ChoiceOption(id: 'c1', text: '4 (හතර)', isCorrect: true),
-      ChoiceOption(id: 'c2', text: '3 (තුන)', isCorrect: false),
-      ChoiceOption(id: 'c3', text: '5 (පහ)', isCorrect: false),
-      ChoiceOption(id: 'c4', text: '6 (හය)', isCorrect: false),
+      ChoiceOption(id: 'c1', text: ' 4 ', isCorrect: true),
+      ChoiceOption(id: 'c2', text: ' 3 ', isCorrect: false),
+      ChoiceOption(id: 'c3', text: ' 5 ', isCorrect: false),
+      ChoiceOption(id: 'c4', text: ' 6 ', isCorrect: false),
     ],
   ),
   QuestionItem(
@@ -395,10 +395,10 @@ const List<QuestionItem> rawQuestions = [
     audioLabelSinhala: 'තාරාවන් කීයක් තිබේද? ගණන් කර තෝරන්න',
     ageBands: [AgeBand.a56],
     choices: [
-      ChoiceOption(id: 'c1', text: '5 (පහ)', isCorrect: true),
-      ChoiceOption(id: 'c2', text: '4 (හතර)', isCorrect: false),
-      ChoiceOption(id: 'c3', text: '6 (හය)', isCorrect: false),
-      ChoiceOption(id: 'c4', text: '3 (තුන)', isCorrect: false),
+      ChoiceOption(id: 'c1', text: ' 5 ', isCorrect: true),
+      ChoiceOption(id: 'c2', text: ' 4 ', isCorrect: false),
+      ChoiceOption(id: 'c3', text: ' 6 ', isCorrect: false),
+      ChoiceOption(id: 'c4', text: ' 3 ', isCorrect: false),
     ],
   ),
 ];
