@@ -28,6 +28,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
   String _childFilter = 'all';
   String _activityFilter = 'all';
 
+  bool get _isResearcher => widget.user.role == UserRole.researcher;
+
   @override
   void initState() {
     super.initState();
@@ -64,6 +66,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Future<void> _export(_DashData data) async {
+    if (!_isResearcher) return;
     final export = {
       'exportedAt': DateTime.now().toIso8601String(),
       'project': 'SmartKid Insight',
@@ -103,6 +106,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         final accuracy = firstTry.isEmpty ? 0 : (correct * 100 / firstTry.length).round();
         final filteredSessions = data.sessions.where((s) => _childFilter == 'all' || s['childId'] == _childFilter).toList();
         final childCount = data.sessions.map((s) => s['childId']).whereType<String>().toSet().length;
+        if (!_isResearcher) return _limitedView(scores, childCount);
 
         return RefreshIndicator(
           onRefresh: () async => setState(() => _future = _load()),
@@ -155,6 +159,58 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
         );
       },
+    );
+  }
+
+  /// Parents and teachers: total children + performance band only
+  /// (no percentages, raw responses, filters or export).
+  Widget _limitedView(List<DomainScore> scores, int childCount) => RefreshIndicator(
+    onRefresh: () async => setState(() => _future = _load()),
+    child: ListView(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+      children: [
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: AppColors.line)),
+          child: Row(children: [
+            Container(width: 40, height: 40, decoration: BoxDecoration(color: const Color(0xFFEDE9FE), borderRadius: BorderRadius.circular(12)), child: const Icon(Icons.child_care, color: AppColors.ink)),
+            const SizedBox(width: 12),
+            Text('$childCount', style: sinhalaText(26, weight: FontWeight.w900)),
+            const SizedBox(width: 8),
+            Expanded(child: Text('Total children added', style: sinhalaText(12, color: AppColors.inkSoft))),
+          ]),
+        ),
+        const SizedBox(height: 18),
+        _sectionTitle('Performance band by activity', Icons.bar_chart_rounded),
+        const SizedBox(height: 10),
+        ...scores.map(_bandCard),
+        const SizedBox(height: 8),
+        Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(color: AppColors.primarySoft, borderRadius: BorderRadius.circular(16)),
+          child: Text('Screening bands support progress monitoring and are not a clinical diagnosis.', style: sinhalaText(11.5, color: AppColors.ink)),
+        ),
+      ],
+    ),
+  );
+
+  Widget _bandCard(DomainScore s) {
+    final info = activityInfos[s.activityType]!;
+    final has = s.totalQuestions > 0;
+    final color = levelColor(s.accuracyPercent);
+    return Container(
+      margin: const EdgeInsets.only(bottom: 9),
+      padding: const EdgeInsets.all(13),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(17), border: Border.all(color: AppColors.line)),
+      child: Row(children: [
+        Text(info.emoji, style: const TextStyle(fontSize: 22)),
+        const SizedBox(width: 8),
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(info.titleSinhala, style: sinhalaText(13, weight: FontWeight.w900)),
+          Text(info.titleEnglish, style: sinhalaText(10.5, color: AppColors.inkSoft)),
+        ])),
+        Text(has ? s.level.label : 'No data', style: TextStyle(color: has ? color : AppColors.inkSoft, fontSize: 12, fontWeight: FontWeight.w900)),
+      ]),
     );
   }
 

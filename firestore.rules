@@ -1,8 +1,8 @@
 rules_version = '2';
 
 // Rules for the SmartKid Insight Firebase project (Flutter app + web prototype).
-// FR4.2 / NFR4.3: a parent sees only the sessions they created; teachers and
-// researchers see all sessions. Roles live in users/{uid}.role.
+// FR4.2 / NFR4.3: parents and teachers see only the sessions they created;
+// only the researcher sees all sessions. Roles live in users/{uid}.role.
 //
 // Teacher and researcher roles are assigned by hand in the Firebase console;
 // self-service sign-up can only create a 'parent' account.
@@ -20,8 +20,8 @@ service cloud.firestore {
       return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
     }
 
-    function isStaff() {
-      return signedIn() && (role() == 'teacher' || role() == 'researcher');
+    function isResearcher() {
+      return signedIn() && role() == 'researcher';
     }
 
     // A write may omit ownerId (older web prototype data) but may never claim
@@ -37,7 +37,7 @@ service cloud.firestore {
     }
 
     match /sessions/{sessionId} {
-      allow read: if isStaff() || (signedIn() && resource.data.ownerId == request.auth.uid);
+      allow read: if isResearcher() || (signedIn() && resource.data.ownerId == request.auth.uid);
       allow create: if signedIn() && ownerOk(request.resource.data);
       allow update: if signedIn() && (
         resource.data.ownerId == request.auth.uid || !('ownerId' in resource.data)
@@ -45,7 +45,7 @@ service cloud.firestore {
       allow delete: if false;
 
       match /responses/{responseId} {
-        allow read: if isStaff() || (signedIn() &&
+        allow read: if isResearcher() || (signedIn() &&
           get(/databases/$(database)/documents/sessions/$(sessionId)).data.ownerId == request.auth.uid);
         allow create: if signedIn() && ownerOk(request.resource.data);
         allow update, delete: if false;

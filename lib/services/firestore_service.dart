@@ -47,13 +47,13 @@ class FirestoreService {
     );
   }
 
-  /// Parents only see sessions they created (query must match the security
-  /// rules); teachers and researchers see all sessions.
+  /// Parents and teachers only see sessions they created (query must match
+  /// the security rules); only the researcher sees all sessions.
   Future<List<Map<String, dynamic>>> fetchSessions(UserProfile user) async {
     final col = _db.collection('sessions');
-    final snap = user.role == UserRole.parent
-        ? await col.where('ownerId', isEqualTo: user.id).get()
-        : await col.get();
+    final snap = user.role == UserRole.researcher
+        ? await col.get()
+        : await col.where('ownerId', isEqualTo: user.id).get();
     return snap.docs.map((d) => {'sessionId': d.id, ...d.data()}).toList();
   }
 
