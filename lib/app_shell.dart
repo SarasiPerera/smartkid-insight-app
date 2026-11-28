@@ -109,7 +109,7 @@ class _AppShellState extends State<AppShell> {
       'ses_${Random.secure().nextInt(1 << 31).toRadixString(36)}';
 
   
-void _startSession([ChildProfile? child]) {
+Future<void> _startSession([ChildProfile? child]) async {
   final target = child ?? _child;
 
   if (target == null) {
@@ -117,24 +117,46 @@ void _startSession([ChildProfile? child]) {
     return;
   }
 
-  final newSession = AssessmentSession(
-    sessionId: _sessionId(),
-    childId: target.childId,
-    ownerId: widget.user.id,
-    ageBand: target.ageBand,
-    completedActivities: const [],
-    startTime: DateTime.now(),
-  );
+  // Continue this child's unfinished session (if any) instead of starting
+  // over, so activities done earlier stay ticked and count towards one session.
+  AssessmentSession? resumed;
+  var earlier = <AssessmentResponse>[];
+  try {
+    resumed = await _fs
+        .fetchIncompleteSession(widget.user.id, target.childId)
+        .timeout(const Duration(seconds: 4));
+    if (resumed != null) {
+      earlier = await _fs
+          .fetchResponses(resumed.sessionId)
+          .timeout(const Duration(seconds: 4));
+    }
+  } catch (_) {
+    resumed = null; // offline or slow: fall back to a new session
+    earlier = <AssessmentResponse>[];
+  }
+  if (!mounted) return;
+
+  final session = resumed ??
+      AssessmentSession(
+        sessionId: _sessionId(),
+        childId: target.childId,
+        ownerId: widget.user.id,
+        ageBand: target.ageBand,
+        completedActivities: const [],
+        startTime: DateTime.now(),
+      );
 
   setState(() {
     _child = target;
-    _session = newSession;
-    _responses.clear();
+    _session = session;
+    _responses
+      ..clear()
+      ..addAll(earlier);
     _screen = AppScreen.activityMenu;
   });
 
   // Create the session document before saving assessment responses.
-  _fs.saveSession(newSession);
+  if (resumed == null) _fs.saveSession(session);
 }
 
 
@@ -302,3 +324,4 @@ void _startSession([ChildProfile? child]) {
     }
   }
 }
+

@@ -82,6 +82,44 @@ class FirestoreService {
     return byId.values.toList();
   }
 
+  /// The child's most recent unfinished session (isComplete != true), so
+  /// "Start Screening" can continue it instead of starting a new one.
+  Future<AssessmentSession?> fetchIncompleteSession(
+    String ownerId,
+    String childId,
+  ) async {
+    final snap = await _db
+        .collection('sessions')
+        .where('ownerId', isEqualTo: ownerId)
+        .get();
+    Map<String, dynamic>? best;
+    String? bestId;
+    DateTime bestStart = DateTime(2000);
+    for (final d in snap.docs) {
+      final m = d.data();
+      if (m['childId'] != childId || m['isComplete'] == true) continue;
+      final start = DateTime.tryParse('${m['startTime'] ?? ''}');
+      if (start == null) continue;
+      if (best == null || start.isAfter(bestStart)) {
+        best = m;
+        bestId = d.id;
+        bestStart = start;
+      }
+    }
+    if (best == null || bestId == null) return null;
+    final done = ((best['completedActivities'] as List?) ?? const [])
+        .map((e) => ActivityType.fromKey('$e'))
+        .toList();
+    return AssessmentSession(
+      sessionId: bestId,
+      childId: childId,
+      ownerId: ownerId,
+      ageBand: AgeBand.fromKey('${best['ageBand'] ?? ''}'),
+      completedActivities: done,
+      startTime: bestStart,
+    );
+  }
+
   Future<List<AssessmentResponse>> fetchResponses(String sessionId) async {
     final snap = await _db
         .collection('sessions')
