@@ -1,4 +1,3 @@
-
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -340,14 +339,15 @@ class _ActivityPlayScreenState extends State<ActivityPlayScreen> {
                           weight: FontWeight.w900,
                         ),
                       ),
-                      Text(
-                        _promptDisplay(_q),
-                        textAlign: TextAlign.center,
-                        style: sinhalaText(
-                          30,
-                          weight: FontWeight.w900,
+                      if (_q.activityType != ActivityType.numberRec)
+                        Text(
+                          _promptDisplay(_q),
+                          textAlign: TextAlign.center,
+                          style: sinhalaText(
+                            30,
+                            weight: FontWeight.w900,
+                          ),
                         ),
-                      ),
                     ],
                   );
 
@@ -441,7 +441,9 @@ class _ActivityPlayScreenState extends State<ActivityPlayScreen> {
                     const SizedBox(height: 6),
 
                     Text(
-                      _q.promptEnglish,
+                      _q.activityType == ActivityType.numberRec
+                          ? 'How many? Count the objects.'
+                          : _q.promptEnglish,
                       textAlign: TextAlign.center,
                       style: sinhalaText(
                         12,
@@ -451,14 +453,26 @@ class _ActivityPlayScreenState extends State<ActivityPlayScreen> {
 
                     const SizedBox(height: 8),
 
-                    Text(
-                      _promptDisplay(_q),
-                      textAlign: TextAlign.center,
-                      style: sinhalaText(
-                        30,
-                        weight: FontWeight.w900,
+                    if (_q.activityType == ActivityType.numberRec)
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: _promptDisplay(_q)
+                            .runes
+                            .map(String.fromCharCode)
+                            .map((e) => Text(e, style: const TextStyle(fontSize: 54)))
+                            .toList(),
+                      )
+                    else
+                      Text(
+                        _promptDisplay(_q),
+                        textAlign: TextAlign.center,
+                        style: sinhalaText(
+                          30,
+                          weight: FontWeight.w900,
+                        ),
                       ),
-                    ),
                   ],
                 ),
               ),
