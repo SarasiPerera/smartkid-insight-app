@@ -1,4 +1,6 @@
 
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -17,43 +19,61 @@ class AuthService {
   /// The profile document is watched directly so registration does not fail
   /// just because the profile has not been created yet.
   Stream<UserProfile?> profileChanges() {
-    return _auth.authStateChanges().asyncExpand((user) {
-      if (user == null) {
-        return Stream<UserProfile?>.value(null);
-      }
+    // Not asyncExpand: it waits for the inner (never-ending) profile stream to
+    // finish before handling the next auth event, so sign-out was never seen.
+    late final StreamController<UserProfile?> controller;
+    StreamSubscription<User?>? authSub;
+    StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>? profileSub;
 
-      return _db
-          .collection('users')
-          .doc(user.uid)
-          .snapshots()
-          .map((snap) {
-            if (!snap.exists) {
-              throw StateError(
-                'Your user profile could not be found. '
-                'Please contact the research team.',
-              );
-            }
+    controller = StreamController<UserProfile?>(
+      onListen: () {
+        authSub = _auth.authStateChanges().listen((user) {
+          profileSub?.cancel();
+          profileSub = null;
 
-            final data = snap.data();
-            final roleValue = data?['role'];
+          if (user == null) {
+            controller.add(null);
+            return;
+          }
 
-            const validRoles = ['parent', 'teacher', 'researcher'];
+          profileSub = _db.collection('users').doc(user.uid).snapshots().listen(
+            (snap) {
+              if (!snap.exists) {
+                controller.addError(StateError(
+                  'Your user profile could not be found. '
+                  'Please contact the research team.',
+                ));
+                return;
+              }
 
-            if (roleValue is! String ||
-                !validRoles.contains(roleValue)) {
-              throw StateError(
-                'Your user role is invalid. '
-                'Please contact the research team.',
-              );
-            }
+              final roleValue = snap.data()?['role'];
+              const validRoles = ['parent', 'teacher', 'researcher'];
 
-            return UserProfile(
-              id: user.uid,
-              email: user.email ?? '',
-              role: userRoleFromString(roleValue),
-            );
-          });
-    });
+              if (roleValue is! String || !validRoles.contains(roleValue)) {
+                controller.addError(StateError(
+                  'Your user role is invalid. '
+                  'Please contact the research team.',
+                ));
+                return;
+              }
+
+              controller.add(UserProfile(
+                id: user.uid,
+                email: user.email ?? '',
+                role: userRoleFromString(roleValue),
+              ));
+            },
+            onError: controller.addError,
+          );
+        }, onError: controller.addError);
+      },
+      onCancel: () async {
+        await profileSub?.cancel();
+        await authSub?.cancel();
+      },
+    );
+
+    return controller.stream;
   }
 
   Future<void> signIn(String email, String password) async {
