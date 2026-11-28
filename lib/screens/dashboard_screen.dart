@@ -8,6 +8,7 @@ import '../data/activity_data.dart';
 import '../models/models.dart';
 import '../services/firestore_service.dart';
 import '../services/json_export.dart';
+import '../services/local_store.dart';
 import '../services/scoring.dart';
 import '../theme.dart';
 
@@ -45,7 +46,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
     }
     sessions.sort((a, b) => _dateOf(b).compareTo(_dateOf(a)));
     responses.sort((a, b) => b.timestamp.compareTo(a.timestamp));
-    return _DashData(sessions, responses);
+    // Nicknames live on this device only; used just to label the child picker.
+    final locals = await LocalStore.children(widget.user.id);
+    final names = {for (final c in locals) c.childId: c.nickname};
+    return _DashData(sessions, responses, names);
   }
 
   DateTime _dateOf(Map<String, dynamic> s) =>
@@ -106,7 +110,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         final accuracy = firstTry.isEmpty ? 0 : (correct * 100 / firstTry.length).round();
         final filteredSessions = data.sessions.where((s) => _childFilter == 'all' || s['childId'] == _childFilter).toList();
         final childCount = data.sessions.map((s) => s['childId']).whereType<String>().toSet().length;
-        if (!_isResearcher) return _limitedView(scores, childCount);
+        if (!_isResearcher) return _limitedView(data, scores, childCount);
 
         return RefreshIndicator(
           onRefresh: () async => setState(() => _future = _load()),
@@ -164,7 +168,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   /// Parents and teachers: total children + performance band only
   /// (no percentages, raw responses, filters or export).
-  Widget _limitedView(List<DomainScore> scores, int childCount) => RefreshIndicator(
+  Widget _limitedView(_DashData data, List<DomainScore> scores, int childCount) => RefreshIndicator(
     onRefresh: () async => setState(() => _future = _load()),
     child: ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
@@ -180,6 +184,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
             Expanded(child: Text('Total children added', style: sinhalaText(12, color: AppColors.inkSoft))),
           ]),
         ),
+        const SizedBox(height: 12),
+        _childPicker(data),
         const SizedBox(height: 18),
         _sectionTitle('Performance band by activity', Icons.bar_chart_rounded),
         const SizedBox(height: 10),
@@ -193,6 +199,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
       ],
     ),
   );
+
+  /// Parents/teachers: pick one child, or see all of their children combined.
+  Widget _childPicker(_DashData data) {
+    final ids = data.sessions.map((s) => s['childId']).whereType<String>().toSet().toList()..sort();
+    return DropdownButtonFormField<String>(
+      value: ids.contains(_childFilter) ? _childFilter : 'all',
+      isExpanded: true,
+      decoration: const InputDecoration(labelText: 'Child', isDense: true, filled: true, fillColor: Colors.white),
+      items: [
+        const DropdownMenuItem(value: 'all', child: Text('All children (combined)')),
+        ...ids.map((id) => DropdownMenuItem(value: id, child: Text('${data.names[id] ?? 'Little learner'} · $id'))),
+      ],
+      onChanged: (v) => setState(() => _childFilter = v ?? 'all'),
+    );
+  }
 
   Widget _bandCard(DomainScore s) {
     final info = activityInfos[s.activityType]!;
@@ -317,5 +338,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
 class _DashData {
   final List<Map<String, dynamic>> sessions;
   final List<AssessmentResponse> responses;
-  const _DashData(this.sessions, this.responses);
+  final Map<String, String> names;
+  const _DashData(this.sessions, this.responses, [this.names = const {}]);
 }
