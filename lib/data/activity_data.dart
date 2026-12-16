@@ -54,8 +54,8 @@ const List<QuestionItem> rawQuestions = [
   QuestionItem(
     id: 'let_01',
     activityType: ActivityType.sinhalaLetters,
-    promptSinhala: 'මෙම අකුර කුමක්ද? \'අ\'',
-    promptEnglish: 'Find the letter \'අ\' (A)',
+    promptSinhala: 'මෙම අකුර කුමක්ද? ',
+    promptEnglish: 'Find the letter ',
     audioLabelSinhala: 'අකුර අ තෝරන්න',
     ageBands: [AgeBand.a34, AgeBand.a45, AgeBand.a56],
     choices: [
@@ -68,8 +68,8 @@ const List<QuestionItem> rawQuestions = [
   QuestionItem(
     id: 'let_02',
     activityType: ActivityType.sinhalaLetters,
-    promptSinhala: 'මෙම අකුර කුමක්ද? \'ක\'',
-    promptEnglish: 'Find the letter \'ක\' (Ka)',
+    promptSinhala: 'මෙම අකුර කුමක්ද? ',
+    promptEnglish: 'Find the letter ',
     audioLabelSinhala: 'අකුර ක තෝරන්න',
     ageBands: [AgeBand.a34, AgeBand.a45, AgeBand.a56],
     choices: [
@@ -82,8 +82,8 @@ const List<QuestionItem> rawQuestions = [
   QuestionItem(
     id: 'let_03',
     activityType: ActivityType.sinhalaLetters,
-    promptSinhala: 'මෙම අකුර කුමක්ද? \'ම\'',
-    promptEnglish: 'Find the letter \'ම\' (Ma)',
+    promptSinhala: 'මෙම අකුර කුමක්ද? ',
+    promptEnglish: 'Find the letter ',
     audioLabelSinhala: 'අකුර ම තෝරන්න',
     ageBands: [AgeBand.a34, AgeBand.a45, AgeBand.a56],
     choices: [
@@ -96,8 +96,8 @@ const List<QuestionItem> rawQuestions = [
   QuestionItem(
     id: 'let_04',
     activityType: ActivityType.sinhalaLetters,
-    promptSinhala: 'මෙම අකුර කුමක්ද? \'ත\'',
-    promptEnglish: 'Find the letter \'ත\' (Tha)',
+    promptSinhala: 'මෙම අකුර කුමක්ද? ',
+    promptEnglish: 'Find the letter ',
     audioLabelSinhala: 'අකුර ත තෝරන්න',
     ageBands: [AgeBand.a45, AgeBand.a56],
     choices: [
@@ -110,8 +110,8 @@ const List<QuestionItem> rawQuestions = [
   QuestionItem(
     id: 'let_05',
     activityType: ActivityType.sinhalaLetters,
-    promptSinhala: 'මෙම අකුර කුමක්ද? \'ප\'',
-    promptEnglish: 'Find the letter \'ප\' (Pa)',
+    promptSinhala: 'මෙම අකුර කුමක්ද? ',
+    promptEnglish: 'Find the letter ',
     audioLabelSinhala: 'අකුර ප තෝරන්න',
     ageBands: [AgeBand.a56],
     choices: [
