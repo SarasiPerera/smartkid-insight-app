@@ -54,7 +54,7 @@ const List<QuestionItem> rawQuestions = [
   QuestionItem(
     id: 'let_01',
     activityType: ActivityType.sinhalaLetters,
-    //promptSinhala: 'මෙම අකුර කුමක්ද? \'අ\'',
+    promptSinhala: 'මෙම අකුර කුමක්ද? \'අ\'',
     promptEnglish: 'Find the letter \'අ\' (A)',
     audioLabelSinhala: 'අකුර අ තෝරන්න',
     ageBands: [AgeBand.a34, AgeBand.a45, AgeBand.a56],
@@ -68,7 +68,7 @@ const List<QuestionItem> rawQuestions = [
   QuestionItem(
     id: 'let_02',
     activityType: ActivityType.sinhalaLetters,
-    //promptSinhala: 'මෙම අකුර කුමක්ද? \'ක\'',
+    promptSinhala: 'මෙම අකුර කුමක්ද? \'ක\'',
     promptEnglish: 'Find the letter \'ක\' (Ka)',
     audioLabelSinhala: 'අකුර ක තෝරන්න',
     ageBands: [AgeBand.a34, AgeBand.a45, AgeBand.a56],
@@ -82,7 +82,7 @@ const List<QuestionItem> rawQuestions = [
   QuestionItem(
     id: 'let_03',
     activityType: ActivityType.sinhalaLetters,
-    //promptSinhala: 'මෙම අකුර කුමක්ද? \'ම\'',
+    promptSinhala: 'මෙම අකුර කුමක්ද? \'ම\'',
     promptEnglish: 'Find the letter \'ම\' (Ma)',
     audioLabelSinhala: 'අකුර ම තෝරන්න',
     ageBands: [AgeBand.a34, AgeBand.a45, AgeBand.a56],
@@ -96,7 +96,7 @@ const List<QuestionItem> rawQuestions = [
   QuestionItem(
     id: 'let_04',
     activityType: ActivityType.sinhalaLetters,
-    //promptSinhala: 'මෙම අකුර කුමක්ද? \'ත\'',
+    promptSinhala: 'මෙම අකුර කුමක්ද? \'ත\'',
     promptEnglish: 'Find the letter \'ත\' (Tha)',
     audioLabelSinhala: 'අකුර ත තෝරන්න',
     ageBands: [AgeBand.a45, AgeBand.a56],
@@ -110,7 +110,7 @@ const List<QuestionItem> rawQuestions = [
   QuestionItem(
     id: 'let_05',
     activityType: ActivityType.sinhalaLetters,
-    //promptSinhala: 'මෙම අකුර කුමක්ද? \'ප\'',
+    promptSinhala: 'මෙම අකුර කුමක්ද? \'ප\'',
     promptEnglish: 'Find the letter \'ප\' (Pa)',
     audioLabelSinhala: 'අකුර ප තෝරන්න',
     ageBands: [AgeBand.a56],
